@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {plantMaterials} from './wind.js';
 
 // Build each plant once. Its colored faces share one material, including
 // the trunk, branches and leaves, so an entire grove draws as one batch.
@@ -7,11 +8,14 @@ const color = value => new THREE.Color(value);
 const tau = 2 * Math.PI;
 
 function plant(draw, random) {
-  const positions = [], colors = [];
-  function face(a, b, c, tint) {
+  const positions = [], colors = [], pivots = [];
+  function face(a, b, c, tint, pivot) {
     for (const p of [a, b, c]) {
       positions.push(p.x, p.y, p.z);
       colors.push(tint.r, tint.g, tint.b);
+      // Move flowers and leaf clusters about the ends of their own stems.
+      const joint = pivot || p;
+      pivots.push(joint.x, joint.y, joint.z);
     }
   }
 
@@ -60,6 +64,7 @@ function plant(draw, random) {
   // Irregular icosahedra with cooler undersides and sunlit upper facets.
   function clump(x, y, z, width, height, depth, shade, lighter) {
     const lower = color(shade), upper = color(lighter);
+    const joint = V(x,y,z);
     const start = random() * tau;
     const ring = (dy, angle) => Array.from({length: 5}, (_,i) => {
       const t = start + angle + tau * i / 5;
@@ -72,10 +77,10 @@ function plant(draw, random) {
     const bottom = V(x - .08 * width, y - height, z);
     for (let i = 0; i < 5; i++) {
       const k = (i + 1) % 5;
-      face(bottom, low[i], low[k], blend(0));
-      face(low[i], high[i], low[k], blend(.18));
-      face(low[k], high[i], high[k], blend(.47));
-      face(high[i], top, high[k], blend(.94));
+      face(bottom, low[i], low[k], blend(0), joint);
+      face(low[i], high[i], low[k], blend(.18), joint);
+      face(low[k], high[i], high[k], blend(.47), joint);
+      face(high[i], top, high[k], blend(.94), joint);
     }
   }
 
@@ -89,6 +94,7 @@ function plant(draw, random) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setAttribute('windPivot', new THREE.Float32BufferAttribute(pivots, 3));
   geo.computeVertexNormals();
   return geo;
 }
@@ -165,16 +171,19 @@ function wildflowers(palette) {
       for (let j = 0; j < 5; j++) {
         const a = j * tau / 5, b = (j + 1) * tau / 5;
         const p = point(a,.069,0), q = point(b,.069,0), tip = point((a+b)/2,.14,.042);
-        face(p, q, tip, petals);
-        face(bloom, q, p, heart);
+        face(p, q, tip, petals, bloom);
+        face(bloom, q, p, heart, bloom);
       }
     }
   };
 }
 
 export function createFlora(scene, random) {
-  const solid = new THREE.MeshLambertMaterial({vertexColors:true});
-  const thin = new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const trees = plantMaterials(scene,'tree');
+  const shrubs = plantMaterials(scene,'shrub');
+  const herbs = plantMaterials(scene,'herb');
+  const rocks = {material:new THREE.MeshLambertMaterial({vertexColors:true})};
+  const materials = [trees, trees, trees, trees, shrubs, rocks, herbs, herbs, herbs];
   const models = [
     broadleaf([0x0b754a,0x118649,0x39ac42,0x80ce36]), cypress, fir,
     broadleaf([0xca3d69,0xf66587,0xff9f9e,0xffd0c0]),
@@ -205,8 +214,10 @@ export function createFlora(scene, random) {
     for (const {near,x,z,batches} of groups.values()) {
       const patch = new THREE.Group();
       for (const [id,items] of batches) {
-        const mesh = new THREE.InstancedMesh(models[id],near ? thin : solid,items.length);
-        mesh.castShadow = id < 6;
+        const {material, depth} = materials[id];
+        const mesh = new THREE.InstancedMesh(models[id],material,items.length);
+        mesh.castShadow = id !== 6;
+        mesh.customDepthMaterial = depth;
         mesh.receiveShadow = true;
         items.forEach(({matrix,tint},index) => {
           mesh.setMatrixAt(index,matrix);

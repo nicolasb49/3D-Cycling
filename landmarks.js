@@ -252,6 +252,17 @@ function makeWindmill(material) {
 
 export function createLandmarks() {
   const material = new THREE.MeshLambertMaterial({vertexColors:true});
+  const glow={value:0};
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.windowLight=glow;
+    shader.fragmentShader='uniform float windowLight;\n'+shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        float glassMask=step(min(distance(diffuseColor.rgb,vec3(.02122,.08022,.14126)),
+                          distance(diffuseColor.rgb,vec3(.10462,.35153,.47353))),.004);
+        totalEmissiveRadiance+=vec3(1.6,.68,.125)*windowLight*glassMask;
+      `);
+  };
   const cottages = [], rotors = [];
   let barn, mill;
   function house(mesh) {
@@ -277,8 +288,15 @@ export function createLandmarks() {
       rotors.push(sails);
       return result;
     },
-    update(dt) {
-      for (const rotor of rotors) rotor.rotation.z -= dt*.38;
+    update(dt,weather,wind) {
+      glow.value=weather.night+.42*weather.dusk;
+      for (const rotor of rotors) {
+        const {x,z}=rotor.parent.position;
+        const gust=wind.sample(x,z).strength;
+        const velocity=rotor.userData.speed??.38;
+        rotor.userData.speed=THREE.MathUtils.damp(velocity,.16+gust*.56,.78,dt);
+        rotor.rotation.z-=dt*rotor.userData.speed;
+      }
     }
   };
 }

@@ -1,5 +1,10 @@
+import {createWind} from './wind.js';
+import {createWater} from './water.js';
+import {createWildlife} from './wildlife.js';
+import {createClock,movingShade} from './atmosphere.js';
+import {createVisitors} from './leviathan.js';
 import * as T from 'three';
-import {makeWorld,elevation,toRoad,obstacles,seed,trailBend,rails,places} from './world.js';
+import {makeWorld,elevation,toRoad,obstacles,trailBend,rails,places} from './world.js';
 import {createRider} from './rider.js';
 import {createSky} from './sky.js';
 import {createMap} from './minimap.js';
@@ -24,7 +29,7 @@ function resize(){
   renderer.setSize(innerWidth,innerHeight,false);
 }
 resize(); addEventListener('resize',resize);
-scene.add(new T.HemisphereLight(0xfffdf6,0xc0d7dc,1.65));
+const skyLight=new T.HemisphereLight(0xfffdf6,0xc0d7dc,1.65);scene.add(skyLight);
 const sun=new T.DirectionalLight(0xfff1d2,2);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
@@ -38,18 +43,23 @@ const updateSky=createSky(scene);
 const rider=createRider(); scene.add(rider.group);
 const drawMap=createMap($('map'));
 const audio=createSound();
-const water=new T.Mesh(new T.PlaneGeometry(1500,1500),new T.MeshBasicMaterial({color:0x25c6df}));
-water.rotation.x=-Math.PI*.5;scene.add(water);
-const rng=seed(3245);
-const shine=new T.InstancedMesh(new T.PlaneGeometry(),new T.MeshBasicMaterial({color:0xc2f8f6,transparent:true,opacity:.63}),1100);
-const dot=new T.Object3D();
-for(let i=0;i<shine.count;i++){
-  dot.position.set(-191+rng()*187,.03,147-rng()*284);
-  dot.rotation.set(-Math.PI/2,0,(rng()-.5)*.24);
-  dot.scale.set(.32+rng()*2.2,.047+rng()*.135,1);
-  dot.updateMatrix();shine.setMatrixAt(i,dot.matrix);
+const clock=createClock(scene,sun,skyLight);
+const wind=createWind(scene,elevation,toRoad);
+const wildlife=createWildlife(scene);
+const visitors=createVisitors(scene);
+const updateWater=createWater(scene,renderer,camera);
+const updateShade=movingShade(scene);
+let afterDark=false;
+function setTimeIcon(dark){
+  afterDark=dark;
+  const el=$('time');
+  const label=dark?'Return to daylight':'Ride at night';
+  el.title=label+' (T)';
+  el.setAttribute('aria-label',label);
+  el.classList.toggle('night',dark);
+  $('hud').classList.toggle('after-dark',dark);
 }
-scene.add(shine);
+$('time').onclick=()=>clock.change();
 const keys=new Set(),menu=$('menu');
 let x=0,z=115,heading=0,speed=0,dist=0,steer=0,lean=0,camAngle=0,camSlope=0,view=0;
 let dragging=false,look=0,pitch=0,prevX=0,prevY=0,recenter=0,elapsed=0,camDistance=5.65;
@@ -83,7 +93,8 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(e.code==='KeyR')reset();
   if(e.code==='KeyM')sound();
-  if(e.code==='KeyB'){if(!$('audio').classList.contains('on'))sound();audio.bell()}
+  if(e.code==='KeyT')clock.change();
+  if(e.code==='KeyB'){if(!$('audio').classList.contains('on'))sound();audio.bell();wildlife.scatter();visitors.call()}
   if(e.code==='KeyH')$('hud').hidden=!$('hud').hidden;
   if(e.code==='KeyC')view=(view+1)%3;
 });
@@ -163,10 +174,16 @@ function update(dt){
   const y=(height(x+.51*sin(heading),z-.51*cos(heading))+height(x-.51*sin(heading),z+.51*cos(heading)))*.5;
   rider.group.position.set(x,y+.005,z);rider.group.rotation.set(up,-heading,0,'YXZ');
   rider.update(dt,speed,steer+bend*.72,lean);
-  buildings.update(dt);updateSky(dt,x,z);audio.update(speed,offroad,false);
-  shine.position.x=sin(elapsed*.62)*.52;shine.material.opacity=.51+sin(elapsed*1.13)*.13;
-  sun.target.position.set(x+sin(heading)*9,y,z-cos(heading)*9);
-  sun.position.copy(sun.target.position).add(new T.Vector3(-38,53,22));
+  wind.update(dt,x,z);
+  const state=clock.update(dt,x,y,z,heading);
+  Object.assign(state,{x,y,z,heading,speed,elapsed,wind:wind.sample(x,z),brake,offroad});
+  if((state.phase>.5)!==afterDark)setTimeIcon(!afterDark);
+  buildings.update(dt,state,wind);
+  updateSky(dt,state);
+  updateShade(dt,state);
+  wildlife.update(dt,state);
+  state.visitors=visitors.update(dt,state);
+  audio.update(speed,offroad,false,state);
   if(!dragging&&(recenter-=dt)<0){
     look=damp(look,0,5,dt);pitch=damp(pitch,0,5,dt);
   }
@@ -179,11 +196,12 @@ function update(dt){
   const cx=x-back*sin(angle),cz=z+back*cos(angle);
   const cy=max(y+1.12+camDistance*sin(rise),elevation(cx,cz)+.58);
   camera.position.set(cx,cy,cz);
-  camera.lookAt(x,y+1.54+camDistance*.035,z);
+  camera.lookAt(x,y+1.54+camDistance*(.035+.06*state.night+.022*state.dusk),z);
   for(const p of places){
     const t=T.MathUtils.clamp((p.x-x)*-sin(angle)+(p.z-z)*cos(angle),0,back);
     p.object.visible=t<.1||hypot(p.x-x+t*sin(angle),p.z-z-t*cos(angle))>(p.type==='barn'?6:4.7);
   }
+  updateWater(dt,state);
   if((mapTime-=dt)<=0){
     drawMap(x,z,heading);mapTime=.062;
     $('speed').textContent=Math.round(speed*3.6);

@@ -51,3 +51,10 @@ dialog button{width:100%;padding:11px 0;border-radius:20px}
  #map,#stats{bottom:calc(93px + env(safe-area-inset-bottom))}
  #map{width:97px;border-width:3px}#speed{font-size:44px}#stats,#ride{font-size:15px}
 }
+
+#time:not(.night) #sun,#time.night #moon{display:none}
+#time.night{color:#925016;background:#ffedb9}
+#map{transition:filter 1.5s, border-color 1.5s}
+.after-dark #map{filter:drop-shadow(var(--shadow)) saturate(.91) brightness(.84) hue-rotate(38deg);border-color:#f6fcff}
+@media (max-width:380px){#location{font-size:18px}.mark{width:24px}#buttons button{width:34px;height:34px}#buttons{gap:6px;top:20px}}
+@media (max-height:510px){#menu{padding:18px 26px}#instructions{display:none}#map{width:83px}#location{font-size:19px}}

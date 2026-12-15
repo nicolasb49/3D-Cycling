@@ -1,40 +1,10 @@
+import {skyDome,nightSky} from './atmosphere.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const {sin, cos, abs, min, max, PI} = Math;
 const tau = PI * 2, piQuarter = PI/4;
 const vector = (x,y,z) => new T.Vector3(x,y,z);
-
-function dome() {
-  const mesh = new T.Mesh(new T.SphereGeometry(1140, 48, 24), new T.ShaderMaterial({
-    side: T.BackSide, depthWrite: false, fog: false,
-    uniforms: {
-      horizon: {value:new T.Color(0xe4f8ff)},
-      sky: {value:new T.Color(0x26b5ff)},
-      zenith: {value:new T.Color(0x1374ea)}
-    },
-    vertexShader: `
-      varying vec3 direction;
-      void main() {
-        direction = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0);
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 horizon, sky, zenith;
-      varying vec3 direction;
-      void main() {
-        float up = max(0.0,normalize(direction).y);
-        vec3 col = mix(horizon, sky, smoothstep(0.0,0.39,up));
-        col = mix(col, zenith, smoothstep(0.24,0.95,up));
-        gl_FragColor = vec4(col,1.0);
-        #include <colorspace_fragment>
-      }
-    `
-  }));
-  mesh.renderOrder = -10;
-  return mesh;
-}
 
 // Each band has a continuous skyline. The second row traces a broken snowline.
 function mountains(random, layer) {
@@ -175,7 +145,12 @@ export function createSky(scene) {
   const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
   const sky = new T.Group();
   const clouds = cloudBank(random);
-  sky.add(dome(),clouds,mountains(random,0),mountains(random,1),mountains(random,2));
+  const dome=skyDome(),ridges=[0,1,2].map(layer=>mountains(random,layer));
+  const stars=nightSky(sky);
+  clouds.material.transparent=true;
+  clouds.material.depthWrite=false;
+  clouds.renderOrder=-2;
+  sky.add(dome,clouds,...ridges);
   scene.add(sky);
   const balloons = [
     [-36,38,0,1.03,0xf32e19,0xffac20],
@@ -187,17 +162,26 @@ export function createSky(scene) {
     scene.add(mesh);
     return {mesh,x,y,z};
   });
-  let time=0;
-  function update(dt,x,z) {
+  let time=0,drift=0;
+  function update(dt,weather) {
+    const {x,z,night,dusk,wind}=weather;
     sky.position.set(x,0,z);
     time+=dt;
-    clouds.rotation.y=time*.0017;
+    drift+=dt*(2+wind.x*.3);
+    clouds.rotation.y=-drift/1000;
+    clouds.material.color.copy(weather.cloud);
+    clouds.material.opacity=1-.92*night;
+    dome.userData.applyWeather(weather,time);
+    stars(time,night,dt);
+    for(const ridge of ridges)ridge.material.color.copy(weather.ridge);
     balloons.forEach(({mesh,x,y,z},i)=>{
       const phase=time*.19+i*2.7;
-      mesh.position.set(x+sin(phase*.4)*3,y+sin(phase)*.93,z);
-      mesh.rotation.set(.019*sin(phase),.24+time*.012,.025*cos(phase));
+      // Tethered balloons lift and list in stronger gusts.
+      mesh.position.set(x+sin(phase*.4)*5+wind.x*.37,y+sin(phase)*1.3-night*12,z+cos(phase*.3)*3);
+      mesh.material.emissive.setRGB(1,.31,.06).multiplyScalar((night+.29*dusk)*(.09+.4*Math.pow(Math.max(0,sin(time*.8+i*2.7)),6)));
+      mesh.rotation.set(.019*sin(phase),.24+time*.012,.025*cos(phase)-.009*wind.x);
     });
   }
-  update(0,0,0);
+
   return update;
 }
