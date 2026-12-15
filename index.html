@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Clover Valley • Free Ride</title>
+<script>if(location.protocol==='file:'&&location.pathname.endsWith('/index.html'))location.replace('./Clover%20Valley.html')</script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Explore Clover Valley by bicycle"></canvas>
+<div id="hud">
+ <div id="location">
+ <svg viewBox="0 0 38 38" class="mark" aria-hidden="true"><g fill="currentColor" transform="rotate(-16 19 19)"><path id="petal" d="M19 18C17 16 8 12 10 6Q13 0 19 5Q25 0 28 6C30 12 21 16 19 18"/><use href="#petal" transform="rotate(90 19 19)"/><use href="#petal" transform="rotate(180 19 19)"/><use href="#petal" transform="rotate(270 19 19)"/></g></svg>
+ <span id="region">Clover Valley</span>
+ </div>
+ <div id="buttons">
+ <button id="audio" aria-label="Turn sound on" title="Sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke-width="1.5"/><path id="mute" d="m16 10 5 5m0-5-5 5"/><path id="wave" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button>
+ <button id="pause" aria-label="Pause" title="Pause (Esc)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="5.5" y="4.5" width="4.8" height="15" rx="1.6"/><rect x="14" y="4.5" width="4.8" height="15" rx="1.6"/></svg></button>
+ </div>
+ <div id="stats">
+ <div><strong id="speed">0</strong><span>km/h</span></div>
+ <div id="ride"><svg viewBox="0 0 30 20"><circle cx="6" cy="13" r="5"/><circle cx="24" cy="13" r="5"/><path d="m6 13 6-8h8l-6 8H6m8 0L10 2H8m1 0h4m11 11L19 1h4"/></svg><span id="trip">0.00 km</span></div>
+ </div>
+ <div id="hint"><div><kbd>W</kbd>Pedal</div><div><kbd>A</kbd><kbd>D</kbd>Steer</div><div><kbd>S</kbd>Brake</div></div>
+ <canvas id="map" width="360" height="360" aria-label="Trail map"></canvas>
+ <div id="touch">
+ <button data-key="KeyA" aria-label="Steer left">←</button><button data-key="KeyD" aria-label="Steer right">→</button>
+ <i></i><button data-key="KeyS" aria-label="Brake">↓</button><button data-key="KeyW" aria-label="Pedal">↑</button>
+ </div>
+</div>
+<dialog id="menu">
+ <h1>Ride paused</h1>
+ <div id="instructions">
+ <div>Pedal / brake <span>W / S</span></div>
+ <div>Steer <span>A / D</span></div>
+ <div>Look around <span>Drag</span></div>
+ <div>Change camera <span>C</span></div>
+ <div>Ring bell <span>B</span></div>
+ <div>Hide controls <span>H</span></div>
+ </div>
+ <button id="resume">Keep riding</button>
+ <button id="reset">Return to the start</button>
+</dialog>
+<div id="loading">Clover Valley</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
