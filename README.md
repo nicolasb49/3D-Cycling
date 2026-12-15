@@ -1,4 +1,6 @@
-# Clover Valley
+# 3D-Cycling
+
+## Clover Valley
 
 Open **Clover Valley.html** in a browser with WebGL 2. The file contains the entire game and works offline.
 
