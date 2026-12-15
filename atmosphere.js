@@ -14,8 +14,8 @@ export function createClock(scene,sun,skyLight) {
   const body=new T.Vector3(),moon=new T.Vector3(),lightDir=new T.Vector3();
   const palette=(day,set,night)=>[day,set,night].map(c);
   const colors={
-    sky:palette(0xfffdf6,0xffac91,0x829aff),
-    earth:palette(0xc0d7dc,0xc988a9,0x7d72c6),
+    sky:palette(0xfffdf6,0xffac91,0x7487ff),
+    earth:palette(0xc0d7dc,0xc988a9,0x726fe4),
     key:palette(0xfff1d2,0xff9348,0x8ddaff),
     mist:palette(0xabe3f4,0xffae78,0x274884),
     horizon:palette(0xe4f8ff,0xffd26f,0x326597),
@@ -51,7 +51,7 @@ export function createClock(scene,sun,skyLight) {
       env[name].multiplyScalar(1-.91*fade);
     }
     body.set(-.32-.28*phase,1.04-1.86*phase,-1).normalize();
-    moon.set(-.48,.055+.315*night,-1).normalize();
+    moon.set(-.515,.055+.25*night,-1).normalize();
     lightDir.set(-38,53,22).normalize().lerp(body,smooth(.05,.42,phase))
       .lerp(moon,smooth(.44,.67,phase));
     lightDir.y=Math.max(.24,lightDir.y);
@@ -137,7 +137,7 @@ export function skyDome(){
           col+=night*vec3(.5,.79,1.)*(.29*exp(-12.*r)+.52*exp(-38.*r));
           if(r<.055){
             float fleck=noise(92.*d.xy)+.4*noise(211.*d.xy);
-            vec3 disk=vec3(.99,1.,.94)-vec3(.25,.135,.06)*smoothstep(.6,.95,fleck);
+            vec3 disk=vec3(1.,1.,.94)-vec3(.25,.135,.06)*smoothstep(.6,.95,fleck);
             col=mix(col,disk,night*(1.-smoothstep(.049,.051,r)));
           }
         }

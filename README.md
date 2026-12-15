@@ -6,6 +6,8 @@ Open **Clover Valley.html** in a browser with WebGL 2. The file contains the ent
 
 Hold **W** to pedal around the lake. Gentle steering assistance follows the path when you are lined up with it. Use **A** or **D** to choose a fork, turn around, or head into the meadows. The map rotates with you. Your trip distance lasts for the current session, including returns to the start.
 
+The valley moves from daylight through sunset into night and back. Press **M** for sound, then **T** at the trailhead and watch the sky above the lake. Selecting a time manually keeps it there. Use **T** again to switch back, or reload the page to resume the automatic cycle.
+
 | Control | Action |
 | --- | --- |
 | W or ↑ | Pedal |
@@ -13,6 +15,7 @@ Hold **W** to pedal around the lake. Gentle steering assistance follows the path
 | S, ↓ or Space | Brake |
 | Drag | Look around |
 | C | Cycle through three camera positions |
+| T or moon / sun button | Switch between night and day |
 | M | Toggle ambience and riding sounds |
 | B | Enable sound and ring the bell |
 | H | Hide or show the display |

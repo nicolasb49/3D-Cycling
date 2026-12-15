@@ -212,7 +212,7 @@ export function createVisitors(scene){
     for(let i=0;i<pair.length;i++){
       const mesh=pair[i],phase=age*(1.12+i*.32)+i*2.7;
       const distance=275+5*age+18*sin(age*.25);
-      mesh.position.set(-54+age*17-i*85,87+7*sin(age*.47)+i*23,-distance-i*22);
+      mesh.position.set(-32+age*16-i*90,84+6*sin(age*.47)+i*30,-distance-i*22);
       mesh.rotation.set(.17*sin(phase*.38)+.12,.25+.25*cos(age*.25),.095*cos(age*.47)+.035*sin(phase));
       mesh.material.uniforms.phase.value=phase;
       mesh.material.uniforms.opacity.value=visibility;

@@ -1,3 +1,4 @@
+import {createDetails} from './details.js';
 import {createWind} from './wind.js';
 import {createWater} from './water.js';
 import {createWildlife} from './wildlife.js';
@@ -48,6 +49,7 @@ const wind=createWind(scene,elevation,toRoad);
 const wildlife=createWildlife(scene);
 const visitors=createVisitors(scene);
 const updateWater=createWater(scene,renderer,camera);
+const updateDetails=createDetails(scene,wind,rider);
 const updateShade=movingShade(scene);
 let afterDark=false;
 function setTimeIcon(dark){
@@ -183,6 +185,7 @@ function update(dt){
   updateShade(dt,state);
   wildlife.update(dt,state);
   state.visitors=visitors.update(dt,state);
+  updateDetails(dt,state);
   audio.update(speed,offroad,false,state);
   if(!dragging&&(recenter-=dt)<0){
     look=damp(look,0,5,dt);pitch=damp(pitch,0,5,dt);
@@ -191,12 +194,12 @@ function update(dt){
   const angle=camAngle+look;
   const desired=[5.65,8.6,4.35][view]+speed*.043;
   camDistance=damp(camDistance,desired,5,dt);
-  const rise=([.2,.31,.16][view]-camSlope+pitch);
+  const rise=([.2,.31,.16][view]-camSlope+pitch-.024*state.night);
   const back=camDistance*cos(rise);
   const cx=x-back*sin(angle),cz=z+back*cos(angle);
   const cy=max(y+1.12+camDistance*sin(rise),elevation(cx,cz)+.58);
   camera.position.set(cx,cy,cz);
-  camera.lookAt(x,y+1.54+camDistance*(.035+.06*state.night+.022*state.dusk),z);
+  camera.lookAt(x,y+1.54+camDistance*(.035+.055*state.night+.022*state.dusk),z);
   for(const p of places){
     const t=T.MathUtils.clamp((p.x-x)*-sin(angle)+(p.z-z)*cos(angle),0,back);
     p.object.visible=t<.1||hypot(p.x-x+t*sin(angle),p.z-z-t*cos(angle))>(p.type==='barn'?6:4.7);
