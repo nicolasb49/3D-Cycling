@@ -175,19 +175,19 @@ export function makeWorld(scene){
   terrain(scene);
   const flora=createFlora(scene,random);
   const buildings=createLandmarks();
-  function house(x,z,rotation,type=0,scale=1){
+  function house(x,z,rotation,type=0,id,scale=1){
     const m=type==='mill'? buildings.windmill():type==='barn'?buildings.barn():buildings.cottage(type);
     m.rotation.y=rotation;m.position.set(x,elevation(x,z)-.1,z);m.scale.setScalar(scale);scene.add(m);
-    places.push({x,z,type,object:m});block(x,z,(type==='barn'?6:type==='mill'?4:4.5)*scale);
+    places.push({x,z,type,object:m,id});block(x,z,(type==='barn'?6:type==='mill'?4:4.5)*scale);
   }
-  house(25,57,-.44,'mill',.98);house(18,34,-.6,0);house(33,40,-.44,1);
-  house(38,28,2.94,'barn');house(66,-9,-.35,2);house(51,-2,.42,1);
-  house(-126,162,2.93,2);house(-140,151,2.64,1);house(-150,183,2.06,0);
-  house(-243,45,1.7,'mill');house(-261,64,2.09,2);house(-240,57,1.9,'barn');
-  house(-98,-161,3.2,0);house(-113,-169,3.25,2);house(-81,-186,.37,1);
-  house(184,134,-1,'mill');house(164,140,-.36,2);house(166,127,-.87,1);
-  house(266,-24,-1,'barn');house(242,-133,-.22,0);house(224,-159,-.53,2);
-  house(62,-265,-.78,'mill');house(-146,-227,-.76,1);house(22,281,2.79,1);
+  house(25,57,-.44,'mill','mill',.98);house(18,34,-.6,0,'home');house(33,40,-.44,1);
+  house(38,28,2.94,'barn','farm');house(66,-9,-.35,2);house(51,-2,.42,1);
+  house(-126,162,2.93,2);house(-140,151,2.64,1);house(-150,183,2.06,0,'hives');
+  house(-243,45,1.7,'mill');house(-261,64,2.09,2);house(-240,57,1.9,'barn','dairy');
+  house(-98,-161,3.2,0);house(-113,-169,3.25,2);house(-81,-186,.37,1,'bakery');
+  house(184,134,-1,'mill');house(164,140,-.36,2,'grandma');house(166,127,-.87,1);
+  house(266,-24,-1,'barn','berries');house(242,-133,-.22,0);house(224,-159,-.53,2);
+  house(62,-265,-.78,'mill');house(-146,-227,-.76,1);house(22,281,2.79,1,'orchard');
   function tree(x,z,s,t){
     const h=elevation(x,z);
     flora.tree(x,h,z,s,t);block(x,z,.4*s);woods.push([x,z,s]);

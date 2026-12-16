@@ -106,6 +106,12 @@ export function createSound() {
     }
   }
 
+  function delivery(kind) {
+    if (!enabled || paused) return;
+    const notes = kind === 'deliver' ? [523,659,784,1047] : kind === 'pickup' ? [659,880] : [523,659];
+    notes.forEach((hz,i) => tone(context.currentTime+i*.095,hz,.038,.009,.42));
+  }
+
   function birdsong(now, daylight) {
     const pitch = random(1650, 2450);
     const count = Math.floor(random(2, 5));
@@ -267,5 +273,5 @@ export function createSound() {
     if (voices) voices.gain.setTargetAtTime(visitors, now, .29);
   }
 
-  return {toggle, update, bell};
+  return {toggle, update, bell, delivery};
 }

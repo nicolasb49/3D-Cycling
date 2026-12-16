@@ -108,13 +108,15 @@ export function createMap(canvas) {
   c.lineJoin = 'round';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  let previousX, previousZ, previousHeading;
+  const noMarkers = [];
+  let previousX, previousZ, previousHeading, previousMarkers;
 
-  return function draw(x,z,heading) {
-    if (x===previousX && z===previousZ && heading===previousHeading) return;
+  return function draw(x,z,heading,markers=noMarkers) {
+    if (x===previousX && z===previousZ && heading===previousHeading && markers===previousMarkers) return;
     previousX=x;
     previousZ=z;
     previousHeading=heading;
+    previousMarkers=markers;
     c.save();
     c.fillStyle = '#40bee7';
     c.fillRect(-center,-center,diameter,diameter);
@@ -123,8 +125,31 @@ export function createMap(canvas) {
     c.drawImage(map,-extent-x,-extent-z,2*extent,2*extent);
     c.restore();
 
-    const nx = -62 * Math.sin(heading);
-    const ny = -62 * Math.cos(heading);
+    // Keep symbols upright as the trail rotates. Distant stops hug the rim,
+    // while the nearest stop stays clear of the rider and the north label.
+    const sin=Math.sin(heading), cos=Math.cos(heading);
+    let north=62;
+    for (const m of markers) {
+      const dx=m.x-x, dz=m.z-z;
+      const d=Math.hypot(dx,dz);
+      if (!d) continue;
+      const r=Math.max(26,Math.min(59,d*center/radius));
+      const mx=(dx*cos+dz*sin)*r/d, my=(dz*cos-dx*sin)*r/d;
+      const size=m.primary ? 11 : 7.5;
+      if (Math.hypot(mx+62*sin,my+62*cos)<size+10) north=r-size-10;
+      disc(c,mx,my+1,size+1.5,'#16443655');
+      disc(c,mx,my,size+1.5,'#fffef5');
+      disc(c,mx,my,size,m.color);
+      c.save();
+      c.translate(mx,my);
+      c.scale(size/16,size/16);
+      c.translate(-12,-12);
+      c.fillStyle='#fffef5';
+      c.fill(m.icon,'evenodd');
+      c.restore();
+    }
+    const nx = -north * sin;
+    const ny = -north * cos;
     disc(c,nx,ny+.9,8.5,'#22605844');
     disc(c,nx,ny,8.5,'#fffff8');
     c.fillStyle = '#24524a';

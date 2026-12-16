@@ -16,6 +16,25 @@
  <svg viewBox="0 0 38 38" class="mark" aria-hidden="true"><g fill="currentColor" transform="rotate(-16 19 19)"><path id="petal" d="M19 18C17 16 8 12 10 6Q13 0 19 5Q25 0 28 6C30 12 21 16 19 18"/><use href="#petal" transform="rotate(90 19 19)"/><use href="#petal" transform="rotate(180 19 19)"/><use href="#petal" transform="rotate(270 19 19)"/></g></svg>
  <span id="region">Clover Valley</span>
  </div>
+ <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+ <path id="start-icon" d="M2 10.1 10.7 2.8Q12 1.6 13.3 2.8L22 10.1Q23.8 12.1 21 13H20V20Q20 22 18 22H14.6V15H9.4V22H6Q4 22 4 20V13H3Q.2 12.1 2 10.1"/>
+ <path id="pickup-icon" d="M4.6 9 9 2.8Q10.6 1.3 11.5 3.9L8 9H16L12.5 3.9Q13.4 1.3 15 2.8L19.4 9H22Q24 10.8 22 12H21L19.4 19.7Q19 22 16.7 22H7.3Q5 22 4.6 19.7L3 12H2Q0 10.8 2 9ZM8 13V19H10V13ZM14 13V19H16V13Z" fill-rule="evenodd"/>
+ <path id="deliver-icon" d="M12 21.7C10 20 1 14 1 8.6C1 2.1 8.2 .3 12 5.7C15.8 .3 23 2.1 23 8.6C23 14 14 20 12 21.7"/>
+ </defs>
+ </svg>
+ <div id="delivery">
+ <div id="objective">
+ <div class="summary">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
+ <div role="status"><strong id="goal"></strong><span id="detail"></span></div>
+ <span id="distance"></span>
+ </div>
+ <div id="bag" aria-label="Inventory"></div>
+ </div>
+ <div id="pin" aria-hidden="true"><svg viewBox="0 0 24 24"><use/></svg></div>
+ <button id="interact" hidden><kbd>E</kbd><span></span></button>
+ </div>
  <div id="buttons">
  <button id="time" aria-label="Ride at night" title="Ride at night (T)">
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -42,6 +61,7 @@
  <div>Pedal / brake <span>W / S</span></div>
  <div>Steer <span>A / D</span></div>
  <div>Look around <span>Drag</span></div>
+ <div>Start / pick up / deliver <span>E</span></div>
  <div>Change camera <span>C</span></div>
  <div>Day / night <span>T</span></div>
  <div>Ring bell <span>B</span></div>

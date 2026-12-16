@@ -10,6 +10,7 @@ import {createRider} from './rider.js';
 import {createSky} from './sky.js';
 import {createMap} from './minimap.js';
 import {createSound} from './sound.js';
+import {createDeliveryUI} from './delivery-ui.js';
 
 const $=id=>document.getElementById(id);
 const {sin,cos,hypot,min,max,abs,atan2,exp}=Math;
@@ -44,6 +45,7 @@ const updateSky=createSky(scene);
 const rider=createRider(); scene.add(rider.group);
 const drawMap=createMap($('map'));
 const audio=createSound();
+const delivery=createDeliveryUI(places,audio);
 const clock=createClock(scene,sun,skyLight);
 const wind=createWind(scene,elevation,toRoad);
 const wildlife=createWildlife(scene);
@@ -85,6 +87,12 @@ function sound(){
 $('pause').onclick=pause;$('resume').onclick=pause;
 $('reset').onclick=()=>{reset();pause()};
 $('audio').onclick=sound;
+function interact(){
+  if(menu.open)return;
+  delivery.interact(x,z,elapsed);
+  mapTime=0;
+}
+delivery.button.onclick=interact;
 menu.oncancel=e=>{e.preventDefault();pause()};
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
@@ -93,6 +101,7 @@ addEventListener('keydown',e=>{
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   keys.add(e.code);
   if(e.repeat)return;
+  if(e.code==='KeyE')interact();
   if(e.code==='KeyR')reset();
   if(e.code==='KeyM')sound();
   if(e.code==='KeyT')clock.change();
@@ -205,8 +214,9 @@ function update(dt){
     p.object.visible=t<.1||hypot(p.x-x+t*sin(angle),p.z-z-t*cos(angle))>(p.type==='barn'?6:4.7);
   }
   updateWater(dt,state);
+  const markers=delivery.update(x,z,camera,elapsed);
   if((mapTime-=dt)<=0){
-    drawMap(x,z,heading);mapTime=.062;
+    drawMap(x,z,heading,markers);mapTime=.062;
     $('speed').textContent=Math.round(speed*3.6);
     $('trip').textContent=(dist/1000).toFixed(2)+' km';
     $('region').textContent=z< -185?'Pine Ridge':x< -182?'Willow Woods':x>155?'Sunrise Hills':z>215?'Daisy Downs':x< -35?'Bluebell Lake':'Clover Valley';

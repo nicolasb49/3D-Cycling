@@ -58,3 +58,38 @@ dialog button{width:100%;padding:11px 0;border-radius:20px}
 .after-dark #map{filter:drop-shadow(var(--shadow)) saturate(.91) brightness(.84) hue-rotate(38deg);border-color:#f6fcff}
 @media (max-width:380px){#location{font-size:18px}.mark{width:24px}#buttons button{width:34px;height:34px}#buttons{gap:6px;top:20px}}
 @media (max-height:510px){#menu{padding:18px 26px}#instructions{display:none}#map{width:83px}#location{font-size:19px}}
+
+/* Delivery hints share the existing HUD and leave the riding controls free. */
+#objective,#pin,#interact{position:absolute;filter:drop-shadow(var(--shadow))}
+#objective{left:var(--pad);top:calc(var(--pad) + 56px);background:#fffef5f5;color:var(--ink);border-radius:22px;padding:7px 15px 7px 7px;font-size:16px;line-height:1.28}
+.summary,#bag:not(:empty),#bag span,#interact:not([hidden]){display:flex;align-items:center}
+.summary{gap:9px}
+.summary svg,#pin svg{width:32px;height:32px;padding:6px;border-radius:50%;background:var(--accent);fill:#fffef5;flex:none}
+#goal{font-weight:1000;letter-spacing:-.025em}
+#detail,#distance,#bag{font-size:14px;color:#317360;font-weight:900}
+#detail{display:block}
+#distance:not(:empty){border-left:2px solid #17604626;padding-left:9px;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bag:not(:empty){gap:13px;border-top:1px solid #17604626;margin:6px 0 2px 6px;padding-top:7px}
+#bag span{gap:4px;color:#435c52}
+#bag span::before{content:"";width:11px;height:11px;border:2px solid #94ab9f;border-radius:50%}
+#bag .packed{color:#176046}
+#bag .packed::before{content:"✓";text-align:center;line-height:12px;background:#176b54;border-color:#176b54;color:white;font-size:11px}
+#pin{left:0;top:0;z-index:-1;padding:3px;background:#fffef5;border-radius:50%;line-height:0;margin-top:-5px}
+#pin::after{content:"";position:absolute;bottom:-5px;left:50%;margin-left:-7px;border:7px solid transparent;border-top:9px solid #fffef5;border-bottom:0}
+#interact{left:50%;bottom:calc(var(--pad) + 6px);translate:-50% 0;border-radius:30px;padding:8px 20px 8px 9px;font-size:18px;white-space:nowrap}
+#interact[hidden],#delivery:has(#interact:not([hidden])) ~ #hint{display:none}
+#interact kbd{border-radius:50%;background:var(--accent);color:white;box-shadow:none;margin-right:10px}
+@media (pointer:coarse),(max-width:740px){
+ #objective{top:calc(var(--pad) + 45px);font-size:15px}
+ #detail,#distance,#bag{font-size:13px}
+ #bag:not(:empty){gap:9px}
+ #interact{top:calc(var(--pad) + 45px);right:var(--pad);bottom:auto;left:auto;translate:none;padding:12px 17px;font-size:15px;background:var(--accent);color:#fffef5;border:2px solid #fffef5}
+ #interact kbd{display:none}
+ #pin svg{width:27px;height:27px}
+}
+@media (max-width:499px){
+ #delivery{position:absolute;top:calc(var(--pad) + 45px);left:var(--pad);max-width:calc(100% - 2*var(--pad))}
+ #objective{position:static}
+ #pin{position:fixed}
+ #interact{position:static;margin-top:8px}
+}
