@@ -8,13 +8,22 @@ Hold **W** to pedal around the lake. Gentle steering assistance follows the path
 
 The valley moves from daylight through sunset into night and back. Press **M** for sound, then **T** at the trailhead and watch the sky above the lake. Selecting a time manually keeps it there. Use **T** again to switch back, or reload the page to resume the automatic cycle.
 
-### Deliveries for Grandma
+### Errands
 
-Ride toward the green house marker at the cottage with green shutters near the first windmill. Press **E** in the yard or tap **Start delivery**. You can also keep exploring at any time.
+Nine neighbors live around the valley, and they wave when you ride up. Poppy, at the cottage with green shutters near the first windmill, has the first request. Stop in the yard and press **E** or tap the prompt to talk. After that, up to three neighbors ask for help at the same time, so you choose where to go next. You can also keep exploring at any time.
 
-The gold baskets on the map mark the remaining stops. The largest basket points to the nearest one. Visit them in any order and press **E** or tap the prompt to pack each item. Once the list is full, follow the heart to Grandma’s yellow cottage in Sunrise Hills and hand over the delivery. Head home for the next request.
+- **Deliveries:** collect the items on the list in any order. They travel in your front basket until you hand them over.
+- **Letters and flowers:** ride through them to collect them.
+- **Lost animals:** search the circle on the map. The hint and the calls get stronger as you come closer.
+- **Timed rides:** the hot pie and the lap of the lake pay a bonus if you beat the clock. You are paid without the bonus if you don't.
 
-The four requests repeat. Pausing or returning to the trailhead keeps your items and progress for the current session. Reloading starts a fresh ride.
+Grandma waits outside her yellow cottage in Sunrise Hills and takes everything out of your basket herself. Once you have helped everybody, the whole valley comes to her birthday. Then a new round begins. The pause menu lets you give up an errand and start it again later.
+
+### Bike workshop
+
+Errands pay clovers. Press **U** or tap the wrench to spend them on gears for a higher top speed, wheels for faster acceleration, tires for grass, and brakes for shorter stops and tighter turns. Each part has three upgrades that change how the bike looks and rides. Fully upgraded, it reaches 65 km/h on level ground instead of 43.
+
+Clovers, upgrades and finished errands are saved in the browser when it allows storage. An errand in progress is not saved. Clear the site data to start over.
 
 ### Controls
 
@@ -24,7 +33,8 @@ The four requests repeat. Pausing or returning to the trailhead keeps your items
 | A / D or ← / → | Steer |
 | S, ↓ or Space | Brake |
 | Drag | Look around |
-| E or on-screen prompt | Start a delivery, pick up an item or deliver the full order |
+| E or on-screen prompt | Talk, pick up an item or hand over the order |
+| U or wrench button | Open the bike workshop (1–4 buys a part) |
 | C | Cycle through three camera positions |
 | T or moon / sun button | Switch between night and day |
 | M | Toggle ambience and riding sounds |
@@ -41,6 +51,8 @@ Serve this directory with `python3 -m http.server 8000 --bind 127.0.0.1` and ope
 
 Terrain, trees, roads, landmarks, the cyclist and atmospheric effects are generated in code. The fixed seed keeps the route layout consistent between rides.
 
-Give a building an ID in `world.js` to use it as an address in `deliveries.js`. Each mission specifies its starting point, recipient, items, pickup addresses and thank-you message. Run `node --test tests/*.test.mjs` with Node.js 24 to check the delivery rules and approaches to the buildings.
+Errands are plain data in `quests.js`. Each one names who asks, who receives, what they say and the reward, combined with `items` to pick up, a `gather` list to ride through or a `search` with hiding places. Give a building an ID in `world.js` and add a neighbor to use it as an address. `story.js` stages the conversations, `people.js` and `props.js` build the characters and items, and `workshop.js` holds prices and riding physics.
+
+Run `node --test tests/*.test.mjs` with Node.js 24 to check the errand rules, the workshop and the approaches to every building and collectible.
 
 Three.js and BufferGeometryUtils are included under the [MIT license](vendor/LICENSE). Nunito Sans is included under the [SIL Open Font License](vendor/Nunito-OFL.txt).

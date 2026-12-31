@@ -127,12 +127,32 @@ export function createMap(canvas) {
 
     // Keep symbols upright as the trail rotates. Distant stops hug the rim,
     // while the nearest stop stays clear of the rider and the north label.
+    // Things to collect are plain dots at their exact position.
     const sin=Math.sin(heading), cos=Math.cos(heading);
     let north=62;
     for (const m of markers) {
       const dx=m.x-x, dz=m.z-z;
       const d=Math.hypot(dx,dz);
       if (!d) continue;
+      const px=(dx*cos+dz*sin)*center/radius, py=(dz*cos-dx*sin)*center/radius;
+      if (m.area) {
+        const size=m.area*center/radius;
+        disc(c,px,py,size,'#fffef566');
+        c.lineWidth=2.5;
+        c.strokeStyle=m.color;
+        c.setLineDash([5,4]);
+        c.stroke();
+        c.setLineDash([]);
+        // Inside the circle a marker in the middle would only mislead.
+        if (d < m.area) continue;
+      }
+      if (m.dot) {
+        if (d*center/radius < center-6) {
+          disc(c,px,py,4.4,'#fffef5');
+          disc(c,px,py,3,m.color);
+        }
+        continue;
+      }
       const r=Math.max(26,Math.min(59,d*center/radius));
       const mx=(dx*cos+dz*sin)*r/d, my=(dz*cos-dx*sin)*r/d;
       const size=m.primary ? 11 : 7.5;

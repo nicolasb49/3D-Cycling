@@ -106,10 +106,31 @@ export function createSound() {
     }
   }
 
-  function delivery(kind) {
+  const jingles = {
+    start:[523,659], pickup:[659,880], collect:[988,1319], flag:[784,1175],
+    deliver:[523,659,784,1047], upgrade:[392,523,659,784,1047,1319]
+  };
+  function quest(kind) {
     if (!enabled || paused) return;
-    const notes = kind === 'deliver' ? [523,659,784,1047] : kind === 'pickup' ? [659,880] : [523,659];
-    notes.forEach((hz,i) => tone(context.currentTime+i*.095,hz,.038,.009,.42));
+    jingles[kind].forEach((hz,i) => tone(context.currentTime+i*.095,hz,.038,.009,.42));
+  }
+
+  // A meow glides up and down again. A bleat wavers on one low note.
+  function animal(kind, nearness, side) {
+    if (!enabled || paused) return;
+    const now = context.currentTime, level = .006+.05*nearness*nearness;
+    const position = pan(output,max(-.8,min(.8,side)));
+    const pitch = random(.94,1.07);
+    if (kind === 'meow') {
+      for (const [n,share] of [[1,1],[2,.4],[3,.16]]) {
+        tone(now,590*n*pitch,level*share,.05,.24,930*n*pitch,position);
+        tone(now+.17,930*n*pitch,level*share,.05,.42,520*n*pitch,position);
+      }
+    } else {
+      for (let i=0; i<7; i++) for (const [n,share] of [[1,1],[2,.55],[3,.3]]) {
+        tone(now+i*.075,(i%2 ? 415 : 455)*n*pitch,level*.8*share,.018,.1,(i%2 ? 440 : 425)*n*pitch,position);
+      }
+    }
   }
 
   function birdsong(now, daylight) {
@@ -273,5 +294,5 @@ export function createSound() {
     if (voices) voices.gain.setTargetAtTime(visitors, now, .29);
   }
 
-  return {toggle, update, bell, delivery};
+  return {toggle, update, bell, quest, animal};
 }

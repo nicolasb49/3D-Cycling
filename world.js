@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createLandmarks} from './landmarks.js';
 import {createFlora} from './flora.js';
+import {doorstep,yard} from './yards.js';
 
 const {sin,cos,hypot,PI,max,min,abs,exp}=Math, tau=2*PI;
 export function seed(s) {
@@ -178,7 +179,9 @@ export function makeWorld(scene){
   function house(x,z,rotation,type=0,id,scale=1){
     const m=type==='mill'? buildings.windmill():type==='barn'?buildings.barn():buildings.cottage(type);
     m.rotation.y=rotation;m.position.set(x,elevation(x,z)-.1,z);m.scale.setScalar(scale);scene.add(m);
-    places.push({x,z,type,object:m,id});block(x,z,(type==='barn'?6:type==='mill'?4:4.5)*scale);
+    const place={x,z,type,object:m,id};
+    places.push(place);block(x,z,(type==='barn'?6:type==='mill'?4:4.5)*scale);
+    if(id){const p=doorstep(place);block(p.x,p.z,.3)}
   }
   house(25,57,-.44,'mill','mill',.98);house(18,34,-.6,0,'home');house(33,40,-.44,1);
   house(38,28,2.94,'barn','farm');house(66,-9,-.35,2);house(51,-2,.42,1);
@@ -195,6 +198,9 @@ export function makeWorld(scene){
   for(const a of [[-9.4,103,1.12,0],[-14,95,.88,0],[11,106,1.15,0],[15,101,.8,0],[18,87,1.19,1],[21,84,.82,1],[31,73,1.24,0],[36,61,1.12,1],[38,58,1.4,1],[-5,66,.77,0],[11,44,1.05,3],[40,31,1,0],[13,26,.88,1],[14,13,1.2,1],[-15,127,1.12,3]])tree(...a);
   details(scene,flora);
   const clear=(x,z)=>hypot(x-4,z-85)<49||places.some(p=>hypot(p.x-x,p.z-z)<9);
+  // Leave the yards open so that nobody stands inside a bush.
+  const yards=places.filter(p=>p.id).map(p=>yard(p,-.2,1.8));
+  const trodden=(x,z)=>yards.some(p=>hypot(p.x-x,p.z-z)<5.4);
   for(let i=0;i<335;i++){
     const cx=random()*824-412,cz=random()*824-412;
     const type=random()>.64?2:random()<.115?3:0;
@@ -206,7 +212,7 @@ export function makeWorld(scene){
   }
   for(let i=0;i<8600;i++){
     const x=random()*834-417,z=random()*834-417,h=elevation(x,z);
-    if(h<-.5||toRoad(x,z)<3.9)continue;
+    if(h<-.5||toRoad(x,z)<3.9||trodden(x,z))continue;
     if(h<.9||random()<.17)flora.rock(x,h,z,.48+random()*1.25);
     else if(random()<.45) flora.bush(x,h,z,.56+random()*1.28);
     else if(random()<.53)flora.flowers(x,h,z,.64+random());
@@ -214,7 +220,7 @@ export function makeWorld(scene){
   }
   for(let i=0;i<530;i++){
     const x=random()*49-21,z=random()*74+52,y=elevation(x,z);
-    if(toRoad(x,z)<3.3||y<.68)continue;
+    if(toRoad(x,z)<3.3||y<.68||trodden(x,z))continue;
     if(i%8===0)flora.bush(x,y,z,.6+random());
     else if(i%3===0)flora.flowers(x,y,z,.6+random());
     else flora.grass(x,y,z,.65+random());

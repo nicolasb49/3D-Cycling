@@ -36,7 +36,7 @@ h1{font-size:32px;letter-spacing:-1.6px;margin:0 0 18px;font-weight:1000}
 #instructions span{color:#317863}
 dialog button{width:100%;padding:11px 0;border-radius:20px}
 #resume{background:#176046;color:white;margin-top:23px}
-#reset{margin-top:5px}
+#reset,#giveup{margin-top:5px}
 #loading{display:grid;place-items:center;background:linear-gradient(#48baf9,#96e2ff);z-index:3;font-size:34px;letter-spacing:-1.3px;font-weight:1000;transition:opacity .35s;pointer-events:none}
 #loading.ready{opacity:0}
 @media (pointer:coarse),(max-width:740px){
@@ -59,7 +59,7 @@ dialog button{width:100%;padding:11px 0;border-radius:20px}
 @media (max-width:380px){#location{font-size:18px}.mark{width:24px}#buttons button{width:34px;height:34px}#buttons{gap:6px;top:20px}}
 @media (max-height:510px){#menu{padding:18px 26px}#instructions{display:none}#map{width:83px}#location{font-size:19px}}
 
-/* Delivery hints share the existing HUD and leave the riding controls free. */
+/* Errand hints share the existing HUD and leave the riding controls free. */
 #objective,#pin,#interact{position:absolute;filter:drop-shadow(var(--shadow))}
 #objective{left:var(--pad);top:calc(var(--pad) + 56px);background:#fffef5f5;color:var(--ink);border-radius:22px;padding:7px 15px 7px 7px;font-size:16px;line-height:1.28}
 .summary,#bag:not(:empty),#bag span,#interact:not([hidden]){display:flex;align-items:center}
@@ -92,4 +92,79 @@ dialog button{width:100%;padding:11px 0;border-radius:20px}
  #objective{position:static}
  #pin{position:fixed}
  #interact{position:static;margin-top:8px}
+}
+
+#clock{font-size:17px;font-weight:1000;background:#176046;color:#fffef5;border-radius:12px;padding:3px 9px;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock.hurry{background:#cb3f51}
+#clock:not([hidden])+#distance{margin-left:0}
+#garage #coins{position:absolute;bottom:-7px;min-width:28px;padding:2px 6px;border-radius:10px;background:#176046;color:#fffef5;font-size:13px;line-height:1.2;font-variant-numeric:tabular-nums}
+#garage{position:relative}
+#garage.ready{background:#ffd84a}
+#bubble{position:fixed;left:0;top:0;width:max-content;max-width:240px;padding:9px 15px;border-radius:20px;background:#fffef5;color:var(--ink);font-size:16px;line-height:1.25;text-align:center;filter:drop-shadow(var(--shadow))}
+#bubble::after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top:11px solid #fffef5;border-bottom:0}
+
+/* Conversations and the workshop replace the riding display. */
+#talk,#shop{position:fixed;z-index:1;background:#fffef5;color:var(--ink);box-shadow:0 10px 50px #00372244}
+#talk{left:50%;bottom:calc(var(--pad) + env(safe-area-inset-bottom));translate:-50% 0;width:min(600px,calc(100vw - 2*var(--pad)));border-radius:26px;padding:27px 26px 18px}
+#speaker{position:absolute;top:-17px;left:24px;background:#cb3f51;color:#fffef5;font-size:18px;font-weight:1000;border-radius:18px;padding:5px 16px}
+#speech{margin:0;font-size:20px;line-height:1.35;text-wrap:pretty}
+#reward,#shop header,#shop header div,#answers{display:flex;align-items:center}
+#reward{gap:6px;margin-top:11px;color:#176046;font-size:18px}
+#reward[hidden]{display:none}
+#reward b{font-weight:1000}
+#reward span{color:#317360;margin-left:7px;font-size:16px}
+#reward svg,#shop header svg{width:26px;height:26px;color:#2b9a5c}
+#answers{justify-content:flex-end;gap:9px;margin-top:14px}
+#answers button,#leave-shop{border-radius:24px;padding:10px 18px;font-size:17px;background:#e9eedd}
+#answers button[hidden]{display:none}
+#answers #next,#leave-shop{background:#176046;color:#fffef5}
+#answers #upgrade{background:#ffd84a}
+#next{display:flex;align-items:center;gap:9px;padding-left:9px!important}
+#next kbd{width:28px;height:28px;margin:0;border-radius:50%;box-shadow:none}
+#shop{right:var(--pad);top:50%;translate:0 -50%;width:min(420px,calc(100vw - 2*var(--pad)));max-height:calc(100dvh - 2*var(--pad));border-radius:28px;padding:22px}
+#shop:not([hidden]){display:flex;flex-direction:column}
+#shop header,#leave-shop{flex:none}
+#shop header{justify-content:space-between;margin-bottom:12px}
+#shop h2{margin:0;font-size:27px;letter-spacing:-.045em;font-weight:1000}
+#shop header div{gap:5px;font-size:21px;font-weight:1000}
+/* The list scrolls on its own, so the way out always stays in view. */
+#parts{display:grid;gap:8px;overflow-y:auto;min-height:0;margin:0 -6px;padding:4px 6px}
+#parts,#parts button{touch-action:pan-y}
+#parts button{display:grid;grid-template-columns:1fr auto;gap:5px 12px;width:100%;text-align:left;place-items:center start;padding:11px 14px;border-radius:18px;background:#eef3e1}
+#parts button:hover{background:#e2ecd0}
+#parts strong{font-size:18px;font-weight:1000}
+.tier{margin-left:8px;font-size:15px;color:#317360}
+.pips{display:flex;gap:4px;justify-self:end}
+.pips i{width:17px;height:9px;border-radius:5px;background:#c3d0b8}
+.pips .filled{background:#ff5737}
+.rating{font-size:15px;color:#3b5a50}
+.rating b{color:#176046;font-weight:1000}
+.price{justify-self:end;min-width:54px;text-align:center;border-radius:12px;padding:3px 10px;background:#ffd84a;font-size:16px;font-weight:1000}
+[aria-disabled=true] .price{background:#d5dccb;color:#5a6d64}
+#parts .full .price{background:#176046;color:#fffef5}
+#leave-shop{width:100%;margin-top:13px}
+button:focus-visible{outline:3px solid #ff9d2e;outline-offset:2px}
+#curtain{position:fixed;inset:0;z-index:2;background:#fffbea;opacity:0;pointer-events:none;transition:opacity .22s}
+#curtain.on{opacity:1}
+.cinema #hud>*,.shopping #hud>*{visibility:hidden}
+@media (pointer:coarse),(max-width:740px){
+ #speech{font-size:17px}
+ #talk{padding:24px 18px 14px}
+ #next kbd{display:none}#next{padding-left:18px!important}
+ #answers button{padding:10px 14px;font-size:16px}
+ #shop{top:auto;bottom:calc(var(--pad) + env(safe-area-inset-bottom));translate:none;padding:15px;max-height:62dvh;border-radius:24px}
+ #parts{gap:6px}#parts button{padding:8px 12px}
+ #garage #coins{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){#curtain{transition:none}}
+@media (max-height:510px){
+ #talk{left:auto;right:var(--pad);translate:none;width:46vw;padding:21px 15px 11px;border-radius:20px}
+ #speaker{font-size:15px;top:-14px;left:15px;padding:4px 13px}
+ #speech{font-size:15px}
+ #reward{font-size:15px;margin-top:6px;flex-wrap:wrap}#reward span{font-size:13px}
+ #answers{margin-top:8px;gap:6px}#answers button{font-size:14px;padding:7px 11px}
+ #next kbd{display:none}#next{padding-left:11px!important}
+ #shop{top:50%;bottom:auto;translate:0 -50%;width:48vw;max-height:calc(100dvh - 20px);padding:11px}
+ #shop h2{font-size:20px}#shop header{margin-bottom:4px}
+ #leave-shop{margin-top:7px;padding:7px}
 }
